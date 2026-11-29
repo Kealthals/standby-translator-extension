@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standby Translator Settings</title>
+  <link rel="stylesheet" href="../lib/slds.min.css">
+  <link rel="stylesheet" href="options.css">
+  <link rel="stylesheet" href="../shared/slds-app.css">
+</head>
+<body class="options-page">
+  <div class="container">
+    <header>
+      <p class="setup-eyebrow" data-i18n="options.eyebrow">SETUP</p>
+      <h1 data-i18n="options.title">Standby Translator Settings</h1>
+      <p class="subtitle" data-i18n="options.subtitle">Configure your local AI translation assistant</p>
+    </header>
+
+    <!-- Connection Settings -->
+    <section class="settings-section slds-card" data-section-id="connection" data-expanded-by-default="true">
+      <h2 data-i18n="options.section.connection">Connection Settings</h2>
+      <div class="form-group">
+        <label for="endpoint-type" data-i18n="options.endpointType">Endpoint Type</label>
+        <select class="slds-select" id="endpoint-type">
+          <option value="ollama">Ollama</option>
+          <option value="llamacpp">llama.cpp llama-server</option>
+        </select>
+        <small data-i18n="options.hint.endpointType">llama.cpp mode uses /health, /v1/models, and /v1/chat/completions.</small>
+      </div>
+      <div class="form-group">
+        <label for="ollama-endpoint" data-i18n="options.localEndpoint">Local API Endpoint</label>
+        <input class="slds-input" type="url" id="ollama-endpoint" placeholder="http://localhost:11434">
+        <small data-i18n="options.hint.localEndpoint">Only local Ollama or llama.cpp endpoints on localhost or 127.0.0.1 are supported.</small>
+      </div>
+      <div class="form-group">
+        <button id="test-connection" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.testConnection">Test Connection</button>
+        <span id="connection-status"></span>
+      </div>
+      <div class="form-group">
+        <label for="model-select" data-i18n="options.translationModel">Translation Model</label>
+        <div class="input-with-button">
+          <select class="slds-select" id="model-select">
+            <option value="" data-i18n="common.noModelSelected">No model selected</option>
+          </select>
+          <button id="refresh-models" class="icon-btn slds-button slds-button_neutral" data-i18n-title="options.refreshModelsTitle" title="Refresh available models from local server" data-i18n="common.refresh">Refresh</button>
+        </div>
+        <small data-i18n="options.hint.translationModel">Reuses the last refreshed model list for this endpoint. Click Refresh after installing or removing local models.</small>
+      </div>
+
+      <div class="server-guide-card" id="server-guide-card">
+        <button type="button" class="server-guide-toggle" id="server-guide-toggle" aria-expanded="true" data-ignore-dirty="true">
+          <span class="server-guide-title-wrap">
+            <strong data-i18n="options.guideTitle">Local Server Setup & Troubleshooter</strong>
+            <span class="server-guide-pill status-setup" id="server-guide-badge" data-i18n="options.guideStatusSetup">Setup guide</span>
+          </span>
+          <span class="section-toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="server-guide-body" id="server-guide-body">
+          <ul class="server-diagnostic-steps" id="server-diagnostic-steps" aria-live="polite"></ul>
+          <div class="server-guide-toolbar">
+            <div class="server-origin-info">
+              <span data-i18n="options.guideOriginLabel">Extension origin:</span>
+              <code id="server-origin-code">chrome-extension://*</code>
+            </div>
+            <div class="server-os-tabs" id="server-os-tabs" role="group" aria-label="Operating system"></div>
+          </div>
+          <div class="server-command-list" id="server-command-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Translation Settings -->
+    <section class="settings-section slds-card" data-section-id="translation" data-expanded-by-default="true">
+      <h2 data-i18n="options.section.translation">Translation Settings</h2>
+      <div class="form-group">
+        <label for="source-lang" data-i18n="options.sourceLang">Source Language</label>
+        <select class="slds-select" id="source-lang" data-i18n-lang-select="true">
+          <option value="auto">Auto-detect</option>
+          <option value="en">English</option>
+          <option value="zh">Chinese</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="ru">Russian</option>
+          <option value="ar">Arabic</option>
+          <option value="pt">Portuguese</option>
+          <option value="it">Italian</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="target-lang" data-i18n="options.targetLang">Target Language</label>
+        <select class="slds-select" id="target-lang" data-i18n-lang-select="true">
+          <option value="en">English</option>
+          <option value="zh">Chinese</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="de">German</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="ru">Russian</option>
+          <option value="ar">Arabic</option>
+          <option value="pt">Portuguese</option>
+          <option value="it">Italian</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <button id="swap-languages" class="secondary-btn slds-button slds-button_neutral" type="button" data-i18n="options.swapLanguages">Switch Source and Target</button>
+        <small data-i18n="options.hint.swapLanguages">Source language must be a specific language, not auto-detect.</small>
+      </div>
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="include-pronunciation">
+          <span data-i18n="options.showPronunciation">Show pronunciation</span>
+        </label>
+        <label>
+          <input type="checkbox" id="include-examples">
+          <span data-i18n="options.showExamples">Show example sentences</span>
+        </label>
+        <label>
+          <input type="checkbox" id="no-thinking">
+          <span data-i18n="options.noThinking">No thinking mode (faster, more concise)</span>
+        </label>
+        <label>
+          <input type="checkbox" id="auto-translate-on-double-click">
+          <span data-i18n="options.autoDoubleClick">Auto-translate single words on double-click</span>
+        </label>
+        <label>
+          <input type="checkbox" id="enable-tts">
+          <span data-i18n="options.enableTts">Show pronunciation speaker buttons</span>
+        </label>
+        <label>
+          <input type="checkbox" id="auto-read-on-translate">
+          <span data-i18n="options.autoRead">Auto-read single words after translation</span>
+        </label>
+      </div>
+      <small id="tts-availability-status" class="tts-availability-status"></small>
+      <div class="form-group">
+        <label for="tts-speed" data-i18n="options.ttsSpeed">TTS Speed</label>
+        <div class="range-with-value">
+          <input type="range" id="tts-speed" min="0.5" max="2" step="0.1" value="0.9">
+          <span id="tts-speed-value">0.9x</span>
+        </div>
+        <small data-i18n="options.hint.ttsSpeed">Playback speed for system text-to-speech. Slower speeds can help with listening practice.</small>
+      </div>
+      <div class="form-group">
+        <label for="tts-voice-name" data-i18n="options.ttsVoice">TTS Voice</label>
+        <select class="slds-select" id="tts-voice-name">
+          <option value="" data-i18n="options.ttsAutoDefault">Auto (system default)</option>
+        </select>
+        <small data-i18n="options.hint.ttsVoice">Choose a system voice if the default pronunciation sounds wrong.</small>
+      </div>
+    </section>
+
+    <!-- UI Preferences -->
+    <section class="settings-section slds-card" data-section-id="ui-preferences" data-expanded-by-default="true">
+      <h2 data-i18n="options.section.ui">UI Preferences</h2>
+      <div class="form-group">
+        <label for="ui-language-select" data-i18n="options.uiLanguage">Extension UI Language (LLM)</label>
+        <div class="input-with-button">
+          <select class="slds-select" id="ui-language-select" data-ignore-dirty="true"></select>
+          <button id="apply-ui-language" class="secondary-btn slds-button slds-button_neutral" type="button" data-i18n="options.applyUiLanguage">Apply UI Language</button>
+          <button id="regenerate-ui-language" class="icon-btn slds-button slds-button_neutral" type="button" data-i18n="options.regenerateUiLanguage">Regenerate Pack</button>
+        </div>
+        <div id="ui-language-custom-group" style="margin-top: 8px;" hidden>
+          <input class="slds-input" type="text" id="ui-language-custom" data-ignore-dirty="true" data-i18n-placeholder="options.uiLanguageCustomPlaceholder" placeholder="Enter target language (e.g. Tiếng Việt, Nederlands)…">
+        </div>
+        <small data-i18n="options.uiLanguageHint">Generates and caches a translated UI language pack locally using your configured model. English works instantly offline.</small>
+        <small id="ui-language-status" aria-live="polite" style="display: block; margin-top: 4px;"></small>
+      </div>
+      <div class="form-group">
+        <label for="theme" data-i18n="options.theme">Theme</label>
+        <select class="slds-select" id="theme">
+          <option value="auto" data-i18n="options.themeAuto">Auto (System)</option>
+          <option value="light" data-i18n="options.themeLight">Light</option>
+          <option value="dark" data-i18n="options.themeDark">Dark</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="font-size" data-i18n="options.fontSize">Font Size</label>
+        <select class="slds-select" id="font-size">
+          <option value="small" data-i18n="options.fontSmall">Small</option>
+          <option value="medium" data-i18n="options.fontMedium">Medium</option>
+          <option value="large" data-i18n="options.fontLarge">Large</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="popup-position" data-i18n="options.popupPosition">Popup Position</label>
+        <select class="slds-select" id="popup-position">
+          <option value="cursor" data-i18n="options.positionCursor">Near cursor</option>
+          <option value="fixed" data-i18n="options.positionFixed">Fixed position</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Translation Debug Test -->
+    <section class="settings-section slds-card" data-section-id="translation-debug" data-expanded-by-default="false">
+      <h2 data-i18n="options.section.debug">Translation Debug Test</h2>
+      <p class="section-description" data-i18n="options.desc.debug">Send a test translation using current form values to quickly diagnose service issues.</p>
+      <div class="form-group">
+        <label for="test-translation-text" data-i18n="options.debugTextLabel">Test Text</label>
+        <textarea class="slds-textarea" id="test-translation-text" rows="3" data-i18n-placeholder="options.debugTextPlaceholder" placeholder="Type text to test translation..."></textarea>
+        <small data-i18n="options.hint.debugText">Uses current endpoint, model, language, and prompt settings from this page.</small>
+      </div>
+      <div class="form-group">
+        <button id="test-translation" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.runDebugTest">Run Translation Test</button>
+        <button id="retest-translation" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.forceDebugTest">Force Re-translate Test</button>
+        <button id="read-test-text" class="secondary-btn slds-button slds-button_neutral" type="button" data-i18n="options.readDebugText">Read Test Text</button>
+        <button id="clear-test-result" class="icon-btn slds-button slds-button_neutral" data-i18n-title="options.clearDebugResult" title="Clear Result" data-i18n="options.clearDebugResult">Clear Result</button>
+      </div>
+      <div id="test-translation-status"></div>
+      <div id="test-translation-result" class="test-result-container" style="display: none;"></div>
+    </section>
+
+    <!-- Prompt Customization -->
+    <section class="settings-section slds-card" data-section-id="prompts" data-expanded-by-default="false">
+      <h2 data-i18n="options.section.prompts">Prompt Customization</h2>
+      <p class="section-description" data-i18n="options.desc.prompts">Customize prompts to improve translation quality. Advanced users only.</p>
+      
+      <h3 style="margin-top: 1rem; margin-bottom: 0.5rem; font-size: 1rem;" data-i18n="options.wordPromptsHeading">Word Translation Prompts</h3>
+      <p class="section-description" style="font-size: 0.85rem; margin-top: 0;" data-i18n="options.desc.wordPrompts">For single words - includes pronunciation, definition, and examples</p>
+      
+      <div class="form-group">
+        <label for="word-system-prompt" data-i18n="options.wordSystemPromptLabel">Word System Prompt</label>
+        <textarea class="slds-textarea" id="word-system-prompt" rows="5" data-i18n-placeholder="options.wordSystemPromptPlaceholder" placeholder="System instructions for word translation..."></textarea>
+        <small data-i18n="options.hint.wordSystemPrompt">Instructions for translating single words</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="word-user-prompt" data-i18n="options.wordUserPromptLabel">Word User Prompt Template</label>
+        <textarea class="slds-textarea" id="word-user-prompt" rows="3" data-i18n-placeholder="options.wordUserPromptPlaceholder" placeholder="Word prompt template..."></textarea>
+        <small><span data-i18n="options.hint.wordUserPrompt">Template for word translation. Variables:</span> <code>{text}</code>, <code>{source_lang}</code>, <code>{target_lang}</code></small>
+      </div>
+      
+      <h3 style="margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1rem;" data-i18n="options.sentencePromptsHeading">Sentence Translation Prompts</h3>
+      <p class="section-description" style="font-size: 0.85rem; margin-top: 0;" data-i18n="options.desc.sentencePrompts">For sentences and phrases - shows only translation</p>
+      
+      <div class="form-group">
+        <label for="sentence-system-prompt" data-i18n="options.sentenceSystemPromptLabel">Sentence System Prompt</label>
+        <textarea class="slds-textarea" id="sentence-system-prompt" rows="4" data-i18n-placeholder="options.sentenceSystemPromptPlaceholder" placeholder="System instructions for sentence translation..."></textarea>
+        <small data-i18n="options.hint.sentenceSystemPrompt">Instructions for translating sentences/phrases</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="sentence-user-prompt" data-i18n="options.sentenceUserPromptLabel">Sentence User Prompt Template</label>
+        <textarea class="slds-textarea" id="sentence-user-prompt" rows="3" data-i18n-placeholder="options.sentenceUserPromptPlaceholder" placeholder="Sentence prompt template..."></textarea>
+        <small><span data-i18n="options.hint.sentenceUserPrompt">Template for sentence translation. Variables:</span> <code>{text}</code>, <code>{source_lang}</code>, <code>{target_lang}</code></small>
+      </div>
+      
+      <div class="form-group">
+        <button id="reset-prompts" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.resetPrompts">Reset All Prompts to Default</button>
+      </div>
+    </section>
+
+    <!-- Cache Management -->
+    <section class="settings-section slds-card" data-section-id="cache" data-expanded-by-default="false">
+      <h2 data-i18n="options.section.cache">Cache Management</h2>
+      <p class="section-description" data-i18n="options.desc.cache">The cache stores previous translations to speed up repeated lookups</p>
+      
+      <div class="form-group">
+        <div id="cache-stats-container">
+          <div class="cache-stat-row">
+            <span class="cache-stat-label" data-i18n="options.cache.entries">Cached entries:</span>
+            <span id="cache-entries" class="cache-stat-value">-</span>
+          </div>
+          <div class="cache-stat-row">
+            <span class="cache-stat-label" data-i18n="options.cache.accesses">Total accesses:</span>
+            <span id="cache-accesses" class="cache-stat-value">-</span>
+          </div>
+          <div class="cache-stat-row">
+            <span class="cache-stat-label" data-i18n="options.cache.avgAccesses">Average uses per entry:</span>
+            <span id="cache-avg-accesses" class="cache-stat-value">-</span>
+          </div>
+          <div class="cache-stat-row">
+            <span class="cache-stat-label" data-i18n="options.cache.size">Cache size:</span>
+            <span id="cache-size" class="cache-stat-value">-</span>
+          </div>
+          <div class="cache-stat-row">
+            <span class="cache-stat-label" data-i18n="options.cache.utilization">Entry utilization:</span>
+            <span id="cache-utilization" class="cache-stat-value">-</span>
+          </div>
+          <div class="cache-stat-row" id="storage-quota-row" style="display: none;">
+            <span class="cache-stat-label" data-i18n="options.cache.quota">Storage quota used:</span>
+            <span id="storage-quota" class="cache-stat-value">-</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <button id="refresh-cache-stats" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.refreshStats">🔄 Refresh Stats</button>
+        <button id="cleanup-cache" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.cleanExpired">🧹 Clean Expired</button>
+        <button id="clear-cache" class="danger-btn slds-button slds-button_text-destructive" data-i18n="options.clearAllCache">🗑️ Clear All Cache</button>
+      </div>
+      
+      <div id="cache-status"></div>
+
+      <div class="form-group word-cache-tools">
+        <button id="show-word-cache" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.showRecentWords">Show Recent Words</button>
+        <button id="export-word-cache" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.exportMarkdown">Export Words as Markdown Cards</button>
+        <button id="export-word-cache-csv" class="secondary-btn slds-button slds-button_neutral" data-i18n="options.exportCsv">Export Words as CSV</button>
+      </div>
+
+      <div id="word-cache-panel" class="word-cache-panel" style="display: none;">
+        <div class="word-cache-header">
+          <div>
+            <h3 data-i18n="options.recentWordsHeading">Recent Single Words</h3>
+            <p id="word-cache-summary" data-i18n="options.wordCacheUnloaded">No cached words loaded.</p>
+          </div>
+          <div class="word-cache-pagination">
+            <button id="word-cache-prev" class="icon-btn slds-button slds-button_neutral" type="button" data-i18n="options.prev">Prev</button>
+            <span id="word-cache-page">Page 1 / 1</span>
+            <button id="word-cache-next" class="icon-btn slds-button slds-button_neutral" type="button" data-i18n="options.next">Next</button>
+          </div>
+        </div>
+        <div id="word-cache-list" class="word-cache-list"></div>
+      </div>
+    </section>
+
+    <!-- Advanced Settings -->
+    <section class="settings-section slds-card" data-section-id="advanced" data-expanded-by-default="false">
+      <h2 data-i18n="options.section.advanced">Advanced Settings</h2>
+      <div class="form-group">
+        <label for="temperature" data-i18n="options.temperature">Temperature</label>
+        <input class="slds-input" type="number" id="temperature" min="0" max="2" step="0.01" placeholder="1.0">
+        <small data-i18n="options.hint.temperature">Controls randomness (0.0-2.0). Default: 1.0</small>
+      </div>
+      <div class="form-group">
+        <label for="top-p" data-i18n="options.topP">Top P</label>
+        <input class="slds-input" type="number" id="top-p" min="0" max="1" step="0.01" placeholder="0.95">
+        <small data-i18n="options.hint.topP">Nucleus sampling threshold (0.0-1.0). Default: 0.95</small>
+      </div>
+      <div class="form-group">
+        <label for="top-k" data-i18n="options.topK">Top K</label>
+        <input class="slds-input" type="number" id="top-k" min="1" max="500" step="1" placeholder="64">
+        <small data-i18n="options.hint.topK">Limits token candidates (1-500). Default: 64</small>
+      </div>
+      <div class="form-group">
+        <label for="request-timeout" data-i18n="options.requestTimeout">Request Timeout (ms)</label>
+        <input class="slds-input" type="number" id="request-timeout" min="1000" max="60000" step="1000" placeholder="60000">
+        <small data-i18n="options.hint.requestTimeout">How long to wait for translation (1000-60000ms). Default: 60000</small>
+      </div>
+      <div class="form-group">
+        <label for="max-output-tokens" data-i18n="options.maxOutputTokens">Sentence Max Output Tokens</label>
+        <input class="slds-input" type="number" id="max-output-tokens" min="200" max="8192" step="1" placeholder="2048">
+        <small data-i18n="options.hint.maxOutputTokens">Maximum generated tokens for sentence and paragraph translations. Single-word lookups stay capped at 200.</small>
+      </div>
+      <div class="form-group">
+        <label for="retry-attempts" data-i18n="options.retryAttempts">Retry Attempts</label>
+        <input class="slds-input" type="number" id="retry-attempts" min="0" max="3" step="1" placeholder="1">
+        <small data-i18n="options.hint.retryAttempts">Number of times to regenerate after invalid model output (0-3)</small>
+      </div>
+    </section>
+
+    <!-- Help & About -->
+    <section class="settings-section slds-card" id="help-about" data-section-id="help-about" data-expanded-by-default="false">
+      <h2 data-i18n="options.section.help">Help &amp; About</h2>
+      <p class="section-description" data-i18n="options.help.intro">Standby Translator is a 100% local AI translation assistant powered by your own Ollama or llama.cpp server — no cloud APIs, no tracking, and no account required.</p>
+
+      <h3 class="help-subheading" data-i18n="options.help.howToHeading">Quick Usage Guide</h3>
+      <div class="help-usage-grid">
+        <div class="help-usage-card">
+          <strong data-i18n="options.help.card1Title">1. On Any Webpage</strong>
+          <small data-i18n="options.help.card1Body">Select text and right-click "Translate with Standby", press Cmd/Ctrl+Shift+X, or enable double-click single-word lookup.</small>
+        </div>
+        <div class="help-usage-card">
+          <strong data-i18n="options.help.card2Title">2. Toolbar Quick Popup</strong>
+          <small data-i18n="options.help.card2Body">Click the toolbar icon to translate pasted text, view word definitions and synonyms, listen with TTS, or swap languages.</small>
+        </div>
+        <div class="help-usage-card">
+          <strong data-i18n="options.help.card3Title">3. Article Translation</strong>
+          <small data-i18n="options.help.card3Body">Translate long Markdown and technical articles progressively with live streaming, table/code preservation, Stop/Resume, and .md download.</small>
+        </div>
+        <div class="help-usage-card">
+          <strong data-i18n="options.help.card4Title">4. Vocabulary Cards &amp; Export</strong>
+          <small data-i18n="options.help.card4Body">Review Recent Single Words in Cache Management and export looked-up words as Markdown flashcards or CSV.</small>
+        </div>
+      </div>
+
+      <h3 class="help-subheading" data-i18n="options.help.privacyHeading">Privacy &amp; Local Data</h3>
+      <div class="help-info-box">
+        <small data-i18n="options.help.privacyBody">All translation requests stay strictly on http://localhost or http://127.0.0.1. Settings, language packs, and cached lookups stay in your local Chrome profile.</small>
+      </div>
+
+      <h3 class="help-subheading" data-i18n="options.help.contactHeading">Support &amp; Contact</h3>
+      <div class="help-contact-box">
+        <div class="help-contact-copy">
+          <span data-i18n="options.help.contactLabel">Questions, bug reports, or suggestions? Contact:</span>
+          <a href="mailto:brain_qiu@hotmail.com" id="contact-email-link" class="help-email-link">brain_qiu@hotmail.com</a>
+        </div>
+        <button type="button" id="copy-contact-email" class="secondary-btn slds-button slds-button_neutral" data-ignore-dirty="true" data-i18n="common.copy">Copy</button>
+      </div>
+    </section>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <div class="save-state">
+        <strong id="save-state-title" data-i18n="options.saveStateSaved">All changes saved</strong>
+        <span id="save-state-detail" data-i18n="options.saveDetailSaved">Settings are up to date.</span>
+      </div>
+      <button id="save-settings" class="primary-btn slds-button slds-button_brand" disabled data-i18n="options.saveSettings">Save Settings</button>
+      <button id="reset-all" class="danger-btn slds-button slds-button_text-destructive" data-i18n="options.resetAll">🔄 Reset All to Defaults</button>
+    </div>
+
+    <!-- Status Message -->
+    <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+
+    <!-- Help Section -->
+    <footer>
+      <p class="help-text">
+        <span data-i18n="options.footerTip">Tip: Use the Local Server Setup &amp; Troubleshooter in Connection Settings above to verify server reachability, CORS, and models.</span><br>
+        <span data-i18n="options.footerShortcut">Shortcut not working? Check Chrome shortcut assignment at</span> <code>chrome://extensions/shortcuts</code>.
+      </p>
+      <p class="version">Standby Translator v1.1.0 · <a href="#help-about" id="footer-help-link" data-i18n="options.section.help">Help &amp; About</a> · <a href="mailto:brain_qiu@hotmail.com">brain_qiu@hotmail.com</a></p>
+    </footer>
+  </div>
+
+  <script src="../shared/settings-utils.js"></script>
+  <script src="../shared/ui-catalog-options.js"></script>
+  <script src="../shared/ui-catalog.js"></script>
+  <script src="../shared/ui-i18n.js"></script>
+  <script src="../services/storage.js"></script>
+  <script src="../services/inference-response-utils.js"></script>
+  <script src="../services/ui-locale-batch-utils.js"></script>
+  <script src="../services/ui-locale-service.js"></script>
+  <script src="../services/inference-service.js"></script>
+  <script src="../services/word-cache-utils.js"></script>
+  <script src="../shared/language-swap-controller.js"></script>
+  <script src="options-models-tts.js"></script>
+  <script src="options-model-controller.js"></script>
+  <script src="options-server-guide-utils.js"></script>
+  <script src="options-server-guide-controller.js"></script>
+  <script src="options-tts-controller.js"></script>
+  <script src="word-card-markdown.js"></script>
+  <script src="word-card-csv.js"></script>
+  <script src="options-form-utils.js"></script>
+  <script src="options-elements.js"></script>
+  <script src="translation-debug-utils.js"></script>
+  <script src="options-debug-controller.js"></script>
+  <script src="options-cache-view-utils.js"></script>
+  <script src="options-word-exporter.js"></script>
+  <script src="options-word-cache-renderer.js"></script>
+  <script src="options-ui-state.js"></script>
+  <script src="options-i18n-controller.js"></script>
+  <script src="options-event-bindings.js"></script>
+  <script src="options-section-controller.js"></script>
+  <script src="options-numeric-fields.js"></script>
+  <script src="options-settings-controller.js"></script>
+  <script src="options-settings-view-model.js"></script>
+  <script src="options-cache-controller.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

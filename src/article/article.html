@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Article Translation - Standby Translator</title>
+  <link rel="stylesheet" href="../lib/slds.min.css">
+  <link rel="stylesheet" href="article.css">
+  <link rel="stylesheet" href="../shared/slds-app.css">
+</head>
+<body class="article-page">
+  <main id="article-app" class="article-app">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Standby Translator</p>
+        <h1 data-i18n="article.title">Article Translation</h1>
+        <p class="subtitle" data-i18n="article.subtitle">Translate progressively with the selected local model.</p>
+      </div>
+      <div class="inline-control">
+        <button id="help-button" class="secondary-button slds-button slds-button_neutral" type="button" data-i18n="common.help" data-i18n-title="popup.openHelp" title="Help &amp; About">Help</button>
+        <button id="options-button" class="secondary-button slds-button slds-button_neutral" type="button" data-i18n="common.options">Options</button>
+      </div>
+    </header>
+
+    <section class="translation-settings" aria-label="Article translation settings">
+      <label class="field model-field">
+        <span data-i18n="article.modelLabel">Article model</span>
+        <span class="inline-control">
+          <select class="slds-select" id="model-select" aria-describedby="endpoint-summary"></select>
+          <button id="refresh-models-button" class="secondary-button slds-button slds-button_neutral" type="button" data-i18n="common.refresh">Refresh</button>
+        </span>
+      </label>
+
+      <label class="field">
+        <span data-i18n="article.sourceLangLabel">Source language</span>
+        <select class="slds-select" id="source-language" data-i18n-lang-select="true"></select>
+      </label>
+
+      <button id="swap-languages-button" class="swap-button slds-button slds-button_neutral" type="button" data-i18n-aria-label="article.swapAria" aria-label="Swap source and target languages">⇄</button>
+
+      <label class="field">
+        <span data-i18n="article.targetLangLabel">Target language</span>
+        <select class="slds-select" id="target-language" data-i18n-lang-select="true"></select>
+      </label>
+
+      <div class="endpoint-row">
+        <p id="endpoint-summary" class="endpoint-summary">Loading local endpoint…</p>
+        <span id="prompt-strategy" class="strategy-badge">Loading prompt strategy…</span>
+      </div>
+    </section>
+
+    <section id="status-banner" class="status-banner" aria-live="polite"></section>
+
+    <section class="workspace">
+      <article class="panel source-panel slds-card">
+        <header class="panel-header">
+          <div>
+            <h2 data-i18n="article.sourceHeading">Source article</h2>
+            <p id="source-summary">0 characters · 0 chunks</p>
+          </div>
+          <button id="clear-button" class="text-button slds-button slds-button_reset" type="button" data-i18n="common.clear">Clear</button>
+        </header>
+        <textarea class="slds-textarea" id="source-text" data-i18n-placeholder="article.sourcePlaceholder" placeholder="Paste an article here…" spellcheck="false" autofocus></textarea>
+      </article>
+
+      <article class="panel result-panel slds-card">
+        <header class="panel-header">
+          <div>
+            <h2 data-i18n="article.resultHeading">Translation</h2>
+            <p id="progress-summary" data-i18n="article.waitingSource">Waiting for source text</p>
+          </div>
+          <div class="result-header-actions">
+            <div class="view-toggle" aria-label="Translation view">
+              <button id="rendered-view-button" class="view-toggle-button active" type="button" aria-pressed="true" data-i18n="article.renderedView">Rendered</button>
+              <button id="markdown-view-button" class="view-toggle-button" type="button" aria-pressed="false" data-i18n="article.markdownView">Markdown</button>
+            </div>
+            <button id="copy-button" class="secondary-button slds-button slds-button_neutral" type="button" disabled data-i18n="article.copyCompleted">Copy completed</button>
+            <button id="download-button" class="secondary-button slds-button slds-button_neutral" type="button" disabled data-i18n="article.downloadMd">Download .md</button>
+          </div>
+        </header>
+        <div id="translation-output" class="translation-output">
+          <div class="empty-state">
+            <p data-i18n="article.emptyOutput">Translated chunks will appear here as they finish.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer class="action-bar">
+      <p data-i18n="article.footerNote">Article results stay on this page and are not added to the translation cache.</p>
+      <div class="action-buttons">
+        <button id="stop-button" class="secondary-button danger-button slds-button slds-button_text-destructive" type="button" hidden data-i18n="article.stop">Stop</button>
+        <button id="resume-button" class="secondary-button slds-button slds-button_neutral" type="button" hidden data-i18n="article.resume">Resume</button>
+        <button id="translate-button" class="primary-button slds-button slds-button_brand" type="button" disabled data-i18n="article.translateArticle">Translate article</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="../shared/settings-utils.js"></script>
+  <script src="../shared/ui-catalog.js"></script>
+  <script src="../shared/ui-i18n.js"></script>
+  <script src="../shared/clipboard-utils.js"></script>
+  <script src="../services/storage.js"></script>
+  <script src="../services/inference-response-utils.js"></script>
+  <script src="../services/ui-locale-service.js"></script>
+  <script src="../services/inference-service.js"></script>
+  <script src="../services/article-inference-service.js"></script>
+  <script src="../services/article-chunk-translation-service.js"></script>
+  <script src="article-markdown-blocks.js"></script>
+  <script src="article-chunk-splitter.js"></script>
+  <script src="article-translation-utils.js"></script>
+  <script src="article-run-state.js"></script>
+  <script src="../lib/marked.min.js"></script>
+  <script src="../lib/purify.min.js"></script>
+  <script src="article-markdown-renderer.js"></script>
+  <script src="article-result-view.js"></script>
+  <script src="article-run-controller.js"></script>
+  <script src="article.js"></script>
+</body>
+</html>

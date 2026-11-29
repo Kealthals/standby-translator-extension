@@ -1,0 +1,69 @@
+/* Toolbar popup styling on top of the shared SLDS palette. */
+/* Toolbar popup uses a compact Lightning header and two bordered work areas. */
+body.quick-page { background: var(--app-canvas); }
+body.quick-page .quick-popup { background: var(--app-canvas); color: var(--app-text); gap: 12px; }
+body.quick-page .quick-header { align-items: center; padding: 0 0 12px; border-bottom: 1px solid var(--app-border); }
+body.quick-page .quick-header h1 { color: var(--app-text); font-size: 18px; }
+body.quick-page .quick-header p { color: var(--app-muted); }
+body.quick-page .quick-form label { color: var(--app-text); }
+body.quick-page .textarea-shell {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
+}
+body.quick-page .quick-popup textarea.slds-textarea {
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  padding: 12px;
+}
+body.quick-page .quick-popup .textarea-shell { background: var(--app-surface); }
+body.quick-page .quick-popup :is(.secondary-button, .swap-button, .icon-button).slds-button {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-brand);
+}
+body.quick-page .quick-popup .auto-toggle {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+body.quick-page .textarea-footer,
+body.quick-page .original-text,
+body.quick-page .original-details { border-color: var(--app-border); color: var(--app-muted); }
+body.quick-page .auto-toggle { border-color: var(--app-border); background: var(--app-surface); color: var(--app-text); border-radius: 4px; }
+body.quick-page .translation { color: var(--app-text); }
+body.quick-page .sentence-translation,
+body.quick-page .definition,
+body.quick-page .original-text.long { background: var(--app-surface-soft); color: var(--app-text); }
+body.quick-page .example { background: var(--app-brand-soft); color: var(--app-text); }
+body.quick-page .status-panel.notice { background: var(--app-brand-soft); color: var(--app-brand); }
+body.quick-page .output-panel {
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  background: var(--app-surface);
+  padding: 12px;
+}
+body.quick-page .result-panel {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.quick-page .result-scroll {
+  gap: 8px;
+}
+body.quick-page .empty-output-hint {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: var(--app-muted);
+  text-align: center;
+  border: 1px dashed var(--app-border);
+  border-radius: 4px;
+}
+body.quick-page .status-panel:not(:empty) ~ .empty-output-hint,
+body.quick-page .result-panel:not([hidden]) ~ .empty-output-hint { display: none; }

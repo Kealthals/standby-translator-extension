@@ -1,0 +1,599 @@
+/* App layouts and dark-mode adaptations on top of the bundled SLDS stylesheet. */
+:root {
+  --app-brand: var(--slds-g-color-brand-base-50, #0176d3);
+  --app-brand-hover: var(--slds-g-color-brand-base-40, #0b5cab);
+  --app-canvas: #f3f3f3;
+  --app-surface: #fff;
+  --app-surface-soft: #f8f9fb;
+  --app-text: #181818;
+  --app-muted: #5c5c5c;
+  --app-border: #c9c9c9;
+  --app-brand-soft: #eef4ff;
+  --app-focus: #0176d3;
+  color-scheme: light;
+}
+
+body.options-page.dark,
+body.quick-page:has(.quick-popup.dark),
+:root[data-theme="dark"] {
+  --app-brand: #78b0fd;
+  --app-brand-hover: #aacbff;
+  --app-canvas: #181b22;
+  --app-surface: #242933;
+  --app-surface-soft: #303743;
+  --app-text: #f3f3f3;
+  --app-muted: #c9cdd4;
+  --app-border: #596373;
+  --app-brand-soft: #263e59;
+  --app-focus: #78b0fd;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.options-page.auto,
+  body.quick-page:has(.quick-popup.auto),
+  :root:not([data-theme="light"]):has(body.article-page) {
+    --app-brand: #78b0fd;
+    --app-brand-hover: #aacbff;
+    --app-canvas: #181b22;
+    --app-surface: #242933;
+    --app-surface-soft: #303743;
+    --app-text: #f3f3f3;
+    --app-muted: #c9cdd4;
+    --app-border: #596373;
+    --app-brand-soft: #263e59;
+    --app-focus: #78b0fd;
+    color-scheme: dark;
+  }
+}
+
+body.options-page,
+body.article-page,
+body.quick-page {
+  font-family: Arial, "Helvetica Neue", sans-serif;
+  color: var(--app-text);
+}
+
+body.options-page,
+body.article-page {
+  background: var(--app-canvas);
+}
+
+body.options-page .slds-button:not(.slds-button_reset),
+body.article-page .slds-button:not(.slds-button_reset),
+body.quick-page .slds-button:not(.slds-button_reset) {
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+
+body.article-page .swap-button.slds-button,
+body.quick-page .icon-button.slds-button { width: 32px; padding: 0; }
+
+/* SLDS button display rules otherwise override the HTML hidden attribute. */
+body.article-page .slds-button[hidden],
+body.options-page .slds-button[hidden],
+body.quick-page .slds-button[hidden] { display: none; }
+
+body.options-page .primary-btn,
+body.article-page .primary-button,
+body.quick-page .primary-button {
+  background: #0176d3;
+  border: 1px solid #0176d3;
+  color: #fff;
+  box-shadow: none;
+}
+
+body.options-page .primary-btn:hover:not(:disabled),
+body.article-page .primary-button:hover:not(:disabled),
+body.quick-page .primary-button:hover:not(:disabled) {
+  background: #0b5cab;
+  border-color: #0b5cab;
+  box-shadow: none;
+  transform: none;
+}
+
+body.options-page .primary-btn:disabled,
+body.article-page .primary-button:disabled,
+body.quick-page .primary-button:disabled {
+  background: var(--app-surface-soft);
+  border-color: var(--app-border);
+  color: var(--app-muted);
+  opacity: 1;
+}
+
+body.options-page .secondary-btn,
+body.options-page .icon-btn,
+body.article-page .secondary-button,
+body.article-page .swap-button,
+body.quick-page .secondary-button,
+body.quick-page .swap-button,
+body.quick-page .icon-button {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-brand);
+  box-shadow: none;
+}
+
+body.options-page .secondary-btn:hover:not(:disabled),
+body.options-page .icon-btn:hover:not(:disabled),
+body.article-page .secondary-button:hover:not(:disabled),
+body.article-page .swap-button:hover:not(:disabled),
+body.quick-page .secondary-button:hover:not(:disabled),
+body.quick-page .swap-button:hover:not(:disabled),
+body.quick-page .icon-button:hover:not(:disabled) {
+  background: var(--app-brand-soft);
+  border-color: var(--app-brand);
+  color: var(--app-brand-hover);
+  transform: none;
+}
+
+body.options-page .danger-btn,
+body.article-page .danger-button {
+  background: var(--app-surface);
+  border: 1px solid #ea001e;
+  color: #ba0517;
+}
+
+body.options-page.dark .danger-btn,
+:root[data-theme="dark"] body.article-page .danger-button {
+  color: #ffb3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.options-page.auto .danger-btn,
+  :root:not([data-theme="light"]) body.article-page .danger-button {
+    color: #ffb3b8;
+  }
+}
+
+body.options-page :is(button, input, select, textarea):focus-visible,
+body.article-page :is(button, select, textarea):focus-visible,
+body.quick-page :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+body.options-page input[type="checkbox"],
+body.quick-page input[type="checkbox"] {
+  accent-color: #0176d3;
+}
+
+/* Settings resembles a Lightning setup page: a title region and stacked cards. */
+body.options-page {
+  padding: 24px 24px 110px;
+}
+
+body.options-page .container {
+  width: min(1120px, 100%);
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  color: var(--app-text);
+  box-shadow: none;
+}
+
+body.options-page .container > header {
+  position: relative;
+  margin: 0 0 16px;
+  padding: 24px 28px;
+  text-align: left;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+}
+
+body.options-page h1 {
+  margin: 0 0 4px;
+  color: var(--app-text);
+  font-size: 25px;
+  line-height: 1.25;
+}
+
+body.options-page .setup-eyebrow {
+  margin: 0 0 5px;
+  color: var(--app-brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+body.options-page .subtitle,
+body.options-page .section-description,
+body.options-page small {
+  color: var(--app-muted);
+}
+
+body.options-page .settings-section {
+  margin: 0 0 16px;
+  padding: 20px 24px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+body.options-page .settings-section.collapsed { padding-bottom: 20px; }
+body.options-page h2 { margin-bottom: 18px; color: var(--app-text); font-size: 18px; }
+body.options-page h3 { color: var(--app-text); }
+body.options-page .section-toggle { padding: 0; color: var(--app-text); }
+body.options-page .section-toggle:hover { color: var(--app-brand); }
+body.options-page label { color: var(--app-text); }
+
+body.options-page :is(input[type="url"], input[type="number"], select, textarea) {
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  background: var(--app-surface);
+  color: var(--app-text);
+}
+
+body.options-page select.slds-select,
+body.article-page select.slds-select {
+  height: 36px;
+  padding: 0 32px 0 12px;
+  background-color: var(--app-surface);
+  color: var(--app-text);
+  line-height: 34px;
+}
+
+body.options-page select.slds-select:disabled,
+body.article-page select.slds-select:disabled {
+  background-color: var(--app-surface-soft);
+  color: var(--app-muted);
+  opacity: 1;
+}
+
+body.options-page .input-with-button select { min-width: 0; }
+
+body.options-page :is(#cache-stats-container, .word-cache-panel, .word-cache-card, .test-result-container) {
+  background: var(--app-surface-soft);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+}
+
+/* Collapsible Local Server Setup & Troubleshooter in Connection Settings */
+body.options-page .server-guide-card {
+  margin-top: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface-soft);
+  overflow: hidden;
+}
+
+body.options-page .server-guide-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--app-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+body.options-page .server-guide-toggle:hover {
+  background: var(--app-brand-soft);
+}
+
+body.options-page .server-guide-toggle[aria-expanded="false"] .section-toggle-icon {
+  transform: rotate(-45deg);
+}
+
+body.options-page .server-guide-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+body.options-page .server-guide-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+body.options-page .server-guide-pill.status-setup {
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
+}
+
+body.options-page .server-guide-pill.status-ready {
+  background: rgba(21, 120, 62, 0.15);
+  color: #15783e;
+}
+
+body.options-page.dark .server-guide-pill.status-ready { color: #6ee7b7; }
+
+body.options-page .server-guide-pill.status-action {
+  background: rgba(190, 18, 60, 0.14);
+  color: #be123c;
+}
+
+body.options-page.dark .server-guide-pill.status-action { color: #fda4af; }
+
+body.options-page .server-guide-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--app-border);
+}
+
+body.options-page .server-guide-body[hidden] {
+  display: none;
+}
+
+body.options-page .server-diagnostic-steps {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+  padding: 0;
+}
+
+body.options-page .diag-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+  font-size: 12px;
+}
+
+body.options-page .diag-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  background: var(--app-surface-soft);
+  color: var(--app-muted);
+}
+
+body.options-page .diag-pass .diag-icon { background: #15783e; color: #fff; }
+body.options-page .diag-warn .diag-icon { background: #b45309; color: #fff; }
+body.options-page .diag-fail .diag-icon { background: #be123c; color: #fff; }
+body.options-page .diag-fail { border-color: #ea001e; }
+body.options-page .diag-warn { border-color: #d97706; }
+
+body.options-page .diag-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+body.options-page .diag-copy strong { color: var(--app-text); font-size: 12px; }
+body.options-page .diag-copy span { color: var(--app-muted); line-height: 1.35; overflow-wrap: anywhere; }
+
+body.options-page .server-guide-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+body.options-page .server-origin-info {
+  font-size: 12px;
+  color: var(--app-muted);
+}
+
+body.options-page .server-origin-info code {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-brand);
+}
+
+body.options-page .server-os-tabs {
+  display: inline-flex;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--app-surface);
+}
+
+body.options-page .os-tab-btn {
+  padding: 5px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--app-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.options-page .os-tab-btn + .os-tab-btn {
+  border-left: 1px solid var(--app-border);
+}
+
+body.options-page .os-tab-btn.active {
+  background: var(--app-brand-soft);
+  color: var(--app-brand);
+}
+
+body.options-page .server-command-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.options-page .server-cmd-card {
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface);
+}
+
+body.options-page .server-cmd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+body.options-page .server-cmd-header strong {
+  font-size: 13px;
+  color: var(--app-text);
+}
+
+body.options-page .server-cmd-code {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: #1b2230;
+  color: #eef2f8;
+  overflow-x: auto;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body.options-page .server-cmd-code code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+/* Help & About cards and contact bar */
+body.options-page .help-subheading {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  color: var(--app-text);
+}
+
+body.options-page .help-usage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+body.options-page .help-usage-card,
+body.options-page .help-info-box,
+body.options-page .help-contact-box {
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  background: var(--app-surface-soft);
+}
+
+body.options-page .help-usage-card strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--app-text);
+}
+
+body.options-page .help-usage-card small,
+body.options-page .help-info-box small {
+  margin-top: 0;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
+
+body.options-page .help-contact-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body.options-page .help-contact-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--app-text);
+}
+
+body.options-page .help-email-link,
+body.options-page footer a {
+  color: var(--app-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+body.options-page .help-email-link:hover,
+body.options-page footer a:hover {
+  text-decoration: underline;
+}
+
+body.options-page .actions {
+  width: min(1120px, calc(100vw - 48px));
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .16);
+}
+
+body.options-page .save-state strong,
+body.options-page .word-cache-header h3,
+body.options-page .word-cache-card-header strong,
+body.options-page .word-cache-translation { color: var(--app-text); }
+
+body.options-page .save-state span,
+body.options-page .word-cache-header p,
+body.options-page .word-cache-pagination,
+body.options-page .word-cache-card-header span { color: var(--app-muted); }
+
+/* The article page keeps its split workspace and progress model. */
+body.article-page .article-app { width: min(1500px, 100%); padding-top: 28px; }
+body.article-page .eyebrow { color: var(--app-brand); letter-spacing: .08em; }
+body.article-page h1 { font-size: clamp(26px, 3vw, 34px); color: var(--app-text); }
+body.article-page .subtitle,
+body.article-page .panel-header p,
+body.article-page .endpoint-summary,
+body.article-page .action-bar > p { color: var(--app-muted); }
+
+body.article-page .translation-settings,
+body.article-page .panel {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+/* The workspace grid owns spacing; SLDS adds a top margin to adjacent cards. */
+body.article-page .workspace > .slds-card + .slds-card { margin-top: 0; }
+
+body.article-page .field { color: var(--app-text); }
+body.article-page select { border-color: var(--app-border); border-radius: 4px; }
+body.article-page .panel-header { background: var(--app-surface-soft); border-color: var(--app-border); }
+body.article-page .panel-header h2 { color: var(--app-text); }
+body.article-page .view-toggle { border-color: var(--app-border); border-radius: 4px; }
+body.article-page .view-toggle-button { background: var(--app-surface); color: var(--app-muted); }
+body.article-page .view-toggle-button.active { background: var(--app-brand-soft); color: var(--app-brand); }
+body.article-page .strategy-badge { background: var(--app-brand-soft); color: var(--app-brand); border-radius: 4px; }
+body.article-page .translation-chunk.active::before { background: #0176d3; }
+body.article-page .markdown-body a { color: var(--app-brand); }
+body.article-page .action-bar { background: var(--app-surface); border-color: var(--app-border); }
+
+@media (max-width: 600px) {
+  body.options-page { padding-inline: 12px; }
+  body.options-page .container > header { padding-inline: 20px; }
+  body.options-page .settings-section { padding: 18px; }
+  body.options-page .actions { width: calc(100vw - 24px); flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  body.options-page .save-state { flex-basis: 100%; }
+  body.options-page .input-with-button select { min-width: 0; }
+}

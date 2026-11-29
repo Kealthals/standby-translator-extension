@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Standby Translator</title>
+  <link rel="stylesheet" href="../lib/slds.min.css">
+  <link rel="stylesheet" href="action-popup.css">
+  <link rel="stylesheet" href="../shared/slds-app.css">
+  <link rel="stylesheet" href="slds-popup.css">
+</head>
+<body class="quick-page">
+  <main class="quick-popup" id="quick-popup">
+    <header class="quick-header">
+      <div>
+        <div class="quick-title-row">
+          <h1>Standby Translator</h1>
+          <p id="model-summary" class="model-summary">Model: Loading...</p>
+        </div>
+        <p id="language-summary">Quick translation</p>
+      </div>
+      <div class="quick-header-actions">
+        <label class="auto-toggle" data-i18n-title="popup.autoTranslateTitle" title="Auto-translate single words on double-click">
+          <input type="checkbox" id="auto-translate-toggle" disabled>
+          <span data-i18n="popup.autoTranslate">Auto-translate</span>
+        </label>
+        <button type="button" class="swap-button slds-button slds-button_neutral" id="swap-languages-button" data-i18n="popup.swap" data-i18n-title="popup.swapTitle" title="Switch source and target language">Swap</button>
+        <button type="button" class="icon-button slds-button slds-button_neutral" id="help-button" data-i18n-aria-label="popup.openHelp" data-i18n-title="popup.openHelp" aria-label="Help &amp; About" title="Help &amp; About">
+          <span aria-hidden="true">?</span>
+        </button>
+        <button type="button" class="icon-button slds-button slds-button_neutral" id="options-button" data-i18n-aria-label="popup.openOptions" data-i18n-title="popup.openOptions" aria-label="Open options" title="Open options">
+          <span aria-hidden="true">...</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="quick-body">
+      <form id="translate-form" class="quick-form">
+        <label for="source-text" data-i18n="popup.inputLabel">Text to translate</label>
+        <div class="textarea-shell">
+          <textarea class="slds-textarea" id="source-text" rows="7" data-i18n-placeholder="popup.inputPlaceholder" placeholder="Paste text here..." autofocus spellcheck="false"></textarea>
+          <div class="textarea-footer">
+            <span id="text-count">0 characters</span>
+            <button type="button" id="clear-button" class="text-button slds-button slds-button_reset" data-i18n="common.clear">Clear</button>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button type="button" id="article-mode-button" class="secondary-button article-button slds-button slds-button_neutral" data-i18n="popup.articleMode">Article Translation</button>
+          <button type="submit" id="translate-button" class="primary-button slds-button slds-button_brand" data-i18n="popup.translateBtn">Translate</button>
+        </div>
+      </form>
+
+      <div class="output-panel">
+        <section id="status-panel" class="status-panel" aria-live="polite"></section>
+        <section id="result-panel" class="result-panel" hidden></section>
+        <p class="empty-output-hint" data-i18n="popup.emptyHint">Your translation will appear here.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="../shared/settings-utils.js"></script>
+  <script src="../shared/ui-catalog.js"></script>
+  <script src="../shared/ui-i18n.js"></script>
+  <script src="../services/ui-locale-service.js"></script>
+  <script src="../shared/clipboard-utils.js"></script>
+  <script src="action-popup-renderer.js"></script>
+  <script src="action-popup.js"></script>
+</body>
+</html>
