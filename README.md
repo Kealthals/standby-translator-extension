@@ -2,6 +2,8 @@
 
 A privacy-first Chrome Manifest V3 extension for instant word, sentence, and full-article translation powered 100% by your own local **Ollama** or **`llama.cpp` (`llama-server`)** models — zero cloud APIs, zero telemetry, and zero API keys required.
 
+👉 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/nooffddalligebmejbhoallgcemjfopi)** · **[Documentation Wiki](https://github.com/Kealthals/standby-translator-extension/wiki)** · **[Latest Release](https://github.com/Kealthals/standby-translator-extension/releases)**
+
 ## Highlights
 
 - **In-Page Selection & Double-Click Lookup**: Select text and right-click **Translate with Standby**, press `Cmd+Shift+X` (`Ctrl+Shift+X` on Windows/Linux), or enable single-word double-click lookup.
@@ -21,7 +23,14 @@ A privacy-first Chrome Manifest V3 extension for instant word, sentence, and ful
 - **Ollama** ([ollama.com](https://ollama.com)) or **`llama.cpp` (`llama-server`)** running on `http://localhost` or `http://127.0.0.1`
 - At least one local translation-capable model installed (e.g., `gemma4:e4b` or `translategemma:4b`)
 
-## Installation (Unpacked Source)
+## Installation
+
+### Option 1: Chrome Web Store (Recommended)
+
+Install directly from the official listing:
+- **[Standby Translator on Chrome Web Store](https://chromewebstore.google.com/detail/nooffddalligebmejbhoallgcemjfopi)**
+
+### Option 2: Unpacked Source (Development)
 
 1. Clone or download this repository:
    ```bash
