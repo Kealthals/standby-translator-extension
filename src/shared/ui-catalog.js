@@ -84,6 +84,8 @@ const UiCatalog = {
     'article.waitingSource': ['Waiting for source text', 'Initial progress subtitle'],
     'article.renderedView': ['Rendered', 'View toggle button for rendered Markdown'],
     'article.markdownView': ['Markdown', 'View toggle button for raw Markdown source'],
+    'article.fullView': ['Full view', 'Button to expand translated article to full width'],
+    'article.splitView': ['Split view', 'Button to return from full view to split source and translation panels'],
     'article.copyCompleted': ['Copy completed', 'Button to copy completed chunks so far'],
     'article.copyTranslation': ['Copy translation', 'Button to copy finished full translation'],
     'article.downloadMd': ['Download .md', 'Button to download Markdown file'],

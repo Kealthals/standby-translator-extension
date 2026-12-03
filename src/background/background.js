@@ -4,7 +4,7 @@
  */
 
 // Import dependencies
-importScripts('../shared/settings-utils.js', '../shared/ui-catalog.js', '../shared/ui-i18n.js', '../services/storage.js', '../services/inference-response-utils.js', '../services/ui-locale-service.js', '../services/inference-service.js', '../services/word-cache-utils.js', '../services/cache-entry-utils.js', 'translation-request-utils.js', 'worker-error-utils.js', 'tts-controller.js', 'tab-selection-controller.js', 'translation-controller.js', '../shared/language-swap-controller.js', 'background-workflows.js', 'worker-message-router.js', '../services/cache-service.js');
+importScripts('../shared/settings-utils.js', '../shared/ui-catalog.js', '../shared/ui-i18n.js', '../services/storage.js', '../services/local-http-utils.js', '../services/inference-response-utils.js', '../services/ui-locale-service.js', '../services/inference-service.js', '../services/word-cache-utils.js', '../services/cache-entry-utils.js', 'translation-request-utils.js', 'worker-error-utils.js', 'tts-controller.js', 'tab-selection-controller.js', 'translation-controller.js', '../shared/language-swap-controller.js', 'background-workflows.js', 'worker-message-router.js', '../services/cache-service.js');
 
 console.log('Dependencies loaded:', {
   storageManager: typeof storageManager,

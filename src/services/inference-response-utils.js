@@ -148,6 +148,7 @@ const InferenceResponseUtils = {
       }
       const invalidResponseError = new Error('Could not parse structured response');
       invalidResponseError.code = 'INVALID_LLM_RESPONSE';
+      invalidResponseError.reason = error?.message || 'Invalid JSON structure';
       throw invalidResponseError;
     }
   }

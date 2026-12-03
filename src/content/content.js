@@ -16,11 +16,43 @@ if (typeof UiLocaleService !== 'undefined' && typeof UiI18n !== 'undefined') {
 
 document.addEventListener('dblclick', handleAutoTranslateDoubleClick);
 
+function cleanupInvalidatedContext() {
+  document.removeEventListener('dblclick', handleAutoTranslateDoubleClick);
+}
+
+function sendRuntimeMessageSafely(message) {
+  if (!chrome?.runtime?.id) {
+    cleanupInvalidatedContext();
+    return Promise.resolve(null);
+  }
+  try {
+    const result = chrome.runtime.sendMessage(message);
+    if (result && typeof result.catch === 'function') {
+      return result.catch((error) => {
+        if (/Extension context invalidated/i.test(error?.message || '')) {
+          cleanupInvalidatedContext();
+        }
+        return null;
+      });
+    }
+    return Promise.resolve(result);
+  } catch (error) {
+    if (/Extension context invalidated/i.test(error?.message || '')) {
+      cleanupInvalidatedContext();
+    }
+    return Promise.resolve(null);
+  }
+}
+
 function getShortcutHint() {
   return ContentPopupRenderer.shortcutHint(navigator.platform, navigator.userAgent);
 }
 
 function handleAutoTranslateDoubleClick(event) {
+  if (!chrome?.runtime?.id) {
+    cleanupInvalidatedContext();
+    return;
+  }
   if (event.button !== 0 || currentPopup?.contains(event.target)) {
     return;
   }
@@ -36,7 +68,7 @@ function handleAutoTranslateDoubleClick(event) {
       return;
     }
 
-    chrome.runtime.sendMessage({
+    sendRuntimeMessageSafely({
       type: 'AUTO_TRANSLATE_SELECTION',
       text: text.trim()
     });
@@ -153,7 +185,7 @@ function displayErrorPopup(errorMessage, showRetry, settings = {}) {
   const retryBtn = popup.querySelector('.standby-retry-btn');
   if (retryBtn && currentText) {
     retryBtn.addEventListener('click', () => {
-      chrome.runtime.sendMessage({
+      sendRuntimeMessageSafely({
         type: 'RETRY_TRANSLATION',
         text: currentText
       });
@@ -190,7 +222,7 @@ function positionAndShowPopup(popup) {
   ContentPopupLifecycle.bindActions(popup, {
     removeCurrentPopup,
     currentText: () => currentText,
-    sendMessage: message => chrome.runtime.sendMessage(message),
+    sendMessage: sendRuntimeMessageSafely,
     copyText: (text, button) => clipboardUtils.copyTranslationText(text, button),
     speakTts: speakPopupTts
   });
@@ -277,7 +309,7 @@ function removeCurrentPopup(options = {}) {
 
 async function speakPopupTts(popup, target, options = {}) {
   await ContentTtsController.speak(popup, target, options, {
-    sendMessage: message => chrome.runtime.sendMessage(message),
+    sendMessage: sendRuntimeMessageSafely,
     showNotice: showInlinePopupNotice
   });
 }

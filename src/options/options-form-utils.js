@@ -33,7 +33,7 @@ const OptionsFormUtils = {
       requestTimeout: this.number(raw.requestTimeout, 60000, 1000, 60000, true),
       maxOutputTokens: this.number(raw.maxOutputTokens, 2048, 200, 8192, true),
       retryAttempts: this.number(raw.retryAttempts, 1, 0, 3, true),
-      temperature: this.number(raw.temperature, 1, 0, 2, false),
+      temperature: this.number(raw.temperature, 0.2, 0, 2, false),
       topP: this.number(raw.topP, 0.95, 0, 1, false),
       topK: this.number(raw.topK, 64, 1, 500, true)
     };

@@ -344,6 +344,7 @@ function attachEventListeners() {
     loadTtsVoiceOptions: ttsActions.loadTtsVoiceOptions,
     handleUiLanguageSelectionChange: i18nActions.syncControls,
     applyUiLanguage: i18nActions.applyLanguage,
+    cancelUiLanguage: i18nActions.cancelGeneration,
     handleHashNavigation: () => OptionsSectionController.openFromHash(document, window.location.hash),
     copyContactEmail: async () => {
       const btn = elements.copyContactEmail;

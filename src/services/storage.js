@@ -78,7 +78,7 @@ Provide only the translation in valid JSON format.`,
   requestTimeout: 60000, // ms
   retryAttempts: 1,
   maxOutputTokens: 2048,
-  temperature: 1.0,
+  temperature: 0.2,
   topP: 0.95,
   topK: 64
 };

@@ -45,6 +45,7 @@ const OptionsEventBindings = {
     elements.uiLanguageSelect?.addEventListener('change', deps.handleUiLanguageSelectionChange);
     elements.applyUiLanguage?.addEventListener('click', () => deps.applyUiLanguage?.(false));
     elements.regenerateUiLanguage?.addEventListener('click', () => deps.applyUiLanguage?.(true));
+    elements.cancelUiLanguage?.addEventListener('click', () => deps.cancelUiLanguage?.());
     elements.copyContactEmail?.addEventListener('click', () => deps.copyContactEmail?.());
     deps.window.addEventListener('hashchange', () => deps.handleHashNavigation?.());
 

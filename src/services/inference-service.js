@@ -5,9 +5,13 @@
 
 class InferenceService {
   constructor(endpoint = 'http://localhost:11434', model = 'qwen3:0.6B', endpointType = 'ollama') {
-    this.endpoint = endpoint;
+    this.endpoint = this.normalizeEndpoint(endpoint);
     this.model = model;
     this.endpointType = endpointType;
+  }
+
+  normalizeEndpoint(endpoint) {
+    return globalThis.LocalHttpUtils.normalizeEndpoint(endpoint);
   }
 
   /**
@@ -24,7 +28,7 @@ class InferenceService {
       isWord = false,
       retryAttempts = 1,
       maxOutputTokens = 2048,
-      temperature = 1.0,
+      temperature = 0.2,
       topP = 0.95,
       topK = 64,
       signal: externalSignal
@@ -38,58 +42,64 @@ class InferenceService {
     });
 
     const invalidResponseRetries = this.normalizeRetryAttempts(retryAttempts);
+    let lastInvalidReason = '';
 
     for (let attempt = 0; attempt <= invalidResponseRetries; attempt += 1) {
+      const reasonHint = lastInvalidReason ? ` Reason: ${lastInvalidReason}.` : '';
       const attemptPrompt = attempt === 0
         ? prompt
-        : `${prompt}\n\nYour previous response was invalid. Regenerate the answer as exactly one valid JSON object matching the requested schema, with no markdown fences or extra text, and escape all backslashes (\\\\), double quotes (\\"), and newlines (\\n) inside JSON string values.`;
+        : `${prompt}\n\nYour previous response was invalid.${reasonHint} Regenerate the answer as exactly one valid JSON object matching the requested schema, with no markdown fences or extra text, and escape all backslashes (\\\\), double quotes (\\"), and newlines (\\n) inside JSON string values.`;
+      const attemptTemperature = attempt === 0 ? temperature : Math.min(temperature, 0.2);
 
-      const controller = new AbortController();
-      let cancelled = Boolean(externalSignal?.aborted);
-      const cancel = () => {
-        cancelled = true;
-        controller.abort();
-      };
-      if (externalSignal) externalSignal.addEventListener('abort', cancel, { once: true });
-      if (cancelled) controller.abort();
+      const scope = globalThis.LocalHttpUtils.createAbortScope({ timeout, signal: externalSignal });
 
       try {
-        const timeoutId = setTimeout(() => controller.abort(), timeout);
         let response;
 
         try {
           response = await (this.endpointType === 'llamacpp'
-            ? this.fetchLlamaCppChatCompletion(attemptPrompt, { systemPrompt, noThinking, isWord, maxOutputTokens, temperature, topP, topK, signal: controller.signal })
-            : this.fetchOllamaGenerate(attemptPrompt, { systemPrompt, noThinking, isWord, maxOutputTokens, temperature, topP, topK, signal: controller.signal }));
+            ? this.fetchLlamaCppChatCompletion(attemptPrompt, { systemPrompt, noThinking, isWord, maxOutputTokens, temperature: attemptTemperature, topP, topK, signal: scope.signal })
+            : this.fetchOllamaChat(attemptPrompt, { systemPrompt, noThinking, isWord, maxOutputTokens, temperature: attemptTemperature, topP, topK, signal: scope.signal }));
         } finally {
-          clearTimeout(timeoutId);
-          externalSignal?.removeEventListener('abort', cancel);
+          scope.dispose();
         }
 
         if (!response.ok) {
-          throw new Error(`Local inference API error: ${response.status} ${response.statusText}`);
+          const detail = await this.readErrorDetail(response);
+          throw new Error(`Local inference API error: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ''}`);
         }
 
         const data = await response.json();
         const llmResponse = this.endpointType === 'llamacpp'
           ? this.extractLlamaCppResponse(data)
-          : data.response;
+          : this.extractOllamaResponse(data);
+        const truncated = this.isTruncatedResponse(data);
         console.debug('Local inference response received:', {
           endpointType: this.endpointType,
           model: data.model,
           done: data.done,
+          truncated,
           responseLength: llmResponse?.length || 0
         });
-        return this.parseResponse(llmResponse, {
-          isWord,
-          originalText: text,
-          willRetryOnInvalid: attempt < invalidResponseRetries
-        });
+        try {
+          return this.parseResponse(llmResponse, {
+            isWord,
+            originalText: text,
+            willRetryOnInvalid: !truncated && attempt < invalidResponseRetries
+          });
+        } catch (parseError) {
+          if (parseError.code === 'INVALID_LLM_RESPONSE' && truncated) {
+            const limit = this.getPredictionLimit(isWord, maxOutputTokens);
+            throw new Error(`Translation output was truncated at the ${limit}-token limit. Increase Max Output Tokens in Options or shorten the text.`);
+          }
+          throw parseError;
+        }
       } catch (error) {
         if (error.name === 'AbortError') {
-          throw new Error(cancelled ? 'Translation request cancelled' : 'Translation request timed out');
+          throw new Error(scope.isCancelled() ? 'Translation request cancelled' : 'Translation request timed out');
         }
         if (error.code === 'INVALID_LLM_RESPONSE' && attempt < invalidResponseRetries) {
+          lastInvalidReason = error.reason || '';
           continue;
         }
         if (error.code === 'INVALID_LLM_RESPONSE') {
@@ -107,43 +117,58 @@ class InferenceService {
     return Math.min(Math.max(Math.trunc(parsed), 0), 3);
   }
 
-  fetchOllamaGenerate(prompt, options) {
-    const { systemPrompt, noThinking, isWord, maxOutputTokens, temperature, topP, topK, signal } = options;
-    const apiOptions = {
-      temperature,
-      top_p: topP,
-      top_k: topK,
-      num_predict: this.getPredictionLimit(isWord, maxOutputTokens)
-    };
+  isTranslateGemmaModel() {
+    return /translategemma/i.test(String(this.model || ''));
+  }
 
-    return fetch(`${this.endpoint}/api/generate`, {
+  buildMessages(prompt, { systemPrompt = '', noThinking = false } = {}) {
+    const system = [
+      systemPrompt,
+      noThinking ? 'Be extremely concise. No reasoning or explanations. Just provide the requested JSON output directly.' : ''
+    ].filter(Boolean).join('\n\n');
+
+    if (this.isTranslateGemmaModel()) {
+      return [{ role: 'user', content: [system, prompt].filter(Boolean).join('\n\n') }];
+    }
+
+    const messages = [];
+    if (system) messages.push({ role: 'system', content: system });
+    messages.push({ role: 'user', content: prompt });
+    return messages;
+  }
+
+  fetchOllamaChat(prompt, options) {
+    const { systemPrompt, noThinking, isWord, maxOutputTokens, temperature, topP, topK, signal } = options;
+    const body = {
+      model: this.model,
+      messages: this.buildMessages(prompt, { systemPrompt, noThinking }),
+      format: 'json',
+      stream: false,
+      options: {
+        temperature,
+        top_p: topP,
+        top_k: topK,
+        num_predict: this.getPredictionLimit(isWord, maxOutputTokens)
+      }
+    };
+    if (!this.isTranslateGemmaModel()) {
+      body.think = !noThinking;
+    }
+
+    return fetch(`${this.endpoint}/api/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: this.model,
-        prompt,
-        stream: false,
-        system: noThinking ? systemPrompt + '\n\nBe extremely concise. No reasoning or explanations. Just provide the requested JSON output directly.' : systemPrompt,
-        options: apiOptions,
-        think: !noThinking
-      }),
+      body: JSON.stringify(body),
       signal
     });
   }
 
   fetchLlamaCppChatCompletion(prompt, options) {
     const { systemPrompt, noThinking, isWord, maxOutputTokens, temperature, topP, topK, signal } = options;
-    const system = [
-      systemPrompt,
-      noThinking ? 'Be extremely concise. No reasoning or explanations. Just provide the requested JSON output directly.' : ''
-    ].filter(Boolean).join('\n\n');
-
     const body = {
       model: this.model,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: prompt }
-      ],
+      messages: this.buildMessages(prompt, { systemPrompt, noThinking }),
+      response_format: { type: 'json_object' },
       temperature,
       top_p: topP,
       top_k: topK,
@@ -163,13 +188,28 @@ class InferenceService {
     });
   }
 
+  extractOllamaResponse(data) {
+    return data?.message?.content ?? data?.response ?? '';
+  }
+
   extractLlamaCppResponse(data) {
     return data.choices?.[0]?.message?.content ?? '';
   }
 
+  isTruncatedResponse(data) {
+    if (this.endpointType === 'llamacpp') {
+      return data?.choices?.[0]?.finish_reason === 'length';
+    }
+    return data?.done_reason === 'length';
+  }
+
+  readErrorDetail(response) {
+    return globalThis.LocalHttpUtils.readErrorDetail(response);
+  }
+
   getPredictionLimit(isWord, maxOutputTokens) {
     if (isWord) {
-      return 200;
+      return 384;
     }
 
     const parsedLimit = Number(maxOutputTokens);
@@ -181,18 +221,22 @@ class InferenceService {
   }
 
   /**
-   * Build prompt from template
+   * Build prompt from template in a single pass so input text containing
+   * placeholders ({source_lang}, {target_lang}) or JS $ replacement tokens
+   * ($&, $$, $`, $') is inserted verbatim.
    */
-  buildPrompt(text, options) {
-    const { sourceLang, targetLang, userPromptTemplate } = options;
-    
-    // Replace template variables
-    let prompt = userPromptTemplate
-      .replace(/{text}/g, text)
-      .replace(/{source_lang}/g, sourceLang)
-      .replace(/{target_lang}/g, targetLang);
-    
-    return prompt;
+  buildPrompt(text, options = {}) {
+    const { sourceLang = '', targetLang = '', userPromptTemplate = '' } = options;
+    const values = {
+      text: String(text ?? ''),
+      source_lang: String(sourceLang ?? ''),
+      target_lang: String(targetLang ?? '')
+    };
+
+    return String(userPromptTemplate ?? '').replace(
+      /\{(text|source_lang|target_lang)\}/g,
+      (_, key) => values[key]
+    );
   }
 
   /**
@@ -210,18 +254,36 @@ class InferenceService {
     return globalThis.InferenceResponseUtils.normalizeSynonyms(value);
   }
 
+  async fetchWithTimeout(url, init, { timeout = 10000, signal: externalSignal, timeoutMessage, cancelMessage }) {
+    const scope = globalThis.LocalHttpUtils.createAbortScope({ timeout, signal: externalSignal });
+    try {
+      return await fetch(url, { ...init, signal: scope.signal });
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        throw new Error(scope.isCancelled() ? cancelMessage : timeoutMessage);
+      }
+      throw error;
+    } finally {
+      scope.dispose();
+    }
+  }
+
   /**
    * Test connection to the selected local inference endpoint
    */
-  async testConnection() {
+  async testConnection({ timeout = 10000, signal } = {}) {
     try {
       const path = this.endpointType === 'llamacpp' ? '/health' : '/api/version';
-      const response = await fetch(`${this.endpoint}${path}`, {
-        method: 'GET'
+      const response = await this.fetchWithTimeout(`${this.endpoint}${path}`, { method: 'GET' }, {
+        timeout,
+        signal,
+        timeoutMessage: 'Connection check timed out',
+        cancelMessage: 'Connection check cancelled'
       });
 
       if (!response.ok) {
-        throw new Error(`Connection failed: ${response.status}`);
+        const detail = await this.readErrorDetail(response);
+        throw new Error(`Connection failed: ${response.status}${detail ? ` — ${detail}` : ''}`);
       }
 
       const data = await response.json();
@@ -241,15 +303,19 @@ class InferenceService {
   /**
    * List available models from the selected local inference endpoint
    */
-  async listModels() {
+  async listModels({ timeout = 10000, signal } = {}) {
     try {
       const path = this.endpointType === 'llamacpp' ? '/v1/models' : '/api/tags';
-      const response = await fetch(`${this.endpoint}${path}`, {
-        method: 'GET'
+      const response = await this.fetchWithTimeout(`${this.endpoint}${path}`, { method: 'GET' }, {
+        timeout,
+        signal,
+        timeoutMessage: 'Model list request timed out',
+        cancelMessage: 'Model list request cancelled'
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to fetch models: ${response.status}`);
+        const detail = await this.readErrorDetail(response);
+        throw new Error(`Failed to fetch models: ${response.status}${detail ? ` — ${detail}` : ''}`);
       }
 
       const data = await response.json();
@@ -270,7 +336,7 @@ class InferenceService {
    * Update endpoint
    */
   setEndpoint(endpoint) {
-    this.endpoint = endpoint;
+    this.endpoint = this.normalizeEndpoint(endpoint);
   }
 
   /**

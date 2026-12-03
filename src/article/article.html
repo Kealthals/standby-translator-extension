@@ -51,7 +51,7 @@
 
     <section id="status-banner" class="status-banner" aria-live="polite"></section>
 
-    <section class="workspace">
+    <section id="article-workspace" class="workspace">
       <article class="panel source-panel slds-card">
         <header class="panel-header">
           <div>
@@ -74,6 +74,7 @@
               <button id="rendered-view-button" class="view-toggle-button active" type="button" aria-pressed="true" data-i18n="article.renderedView">Rendered</button>
               <button id="markdown-view-button" class="view-toggle-button" type="button" aria-pressed="false" data-i18n="article.markdownView">Markdown</button>
             </div>
+            <button id="layout-toggle-button" class="secondary-button layout-toggle-button slds-button slds-button_neutral" type="button" aria-pressed="false" data-i18n="article.fullView">Full view</button>
             <button id="copy-button" class="secondary-button slds-button slds-button_neutral" type="button" disabled data-i18n="article.copyCompleted">Copy completed</button>
             <button id="download-button" class="secondary-button slds-button slds-button_neutral" type="button" disabled data-i18n="article.downloadMd">Download .md</button>
           </div>
@@ -102,6 +103,7 @@
   <script src="../shared/clipboard-utils.js"></script>
   <script src="../services/storage.js"></script>
   <script src="../services/inference-response-utils.js"></script>
+  <script src="../services/local-http-utils.js"></script>
   <script src="../services/ui-locale-service.js"></script>
   <script src="../services/inference-service.js"></script>
   <script src="../services/article-inference-service.js"></script>

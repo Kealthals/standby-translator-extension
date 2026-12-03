@@ -98,8 +98,12 @@ const UiLocaleService = {
     return batches;
   },
 
-  async requestBatchTranslation(batchKeys, { targetLanguage, endpoint, model, endpointType = 'ollama', timeout = 60000, retryAttempts = 1 }) {
-    const cleanEndpoint = String(endpoint || 'http://localhost:11434').replace(/\/+$/, '');
+  readErrorDetail(response) {
+    return globalThis.LocalHttpUtils.readErrorDetail(response);
+  },
+
+  async requestBatchTranslation(batchKeys, { targetLanguage, endpoint, model, endpointType = 'ollama', timeout = 60000, retryAttempts = 1, signal: externalSignal }) {
+    const cleanEndpoint = globalThis.LocalHttpUtils.normalizeEndpoint(endpoint);
     const isLlama = endpointType === 'llamacpp';
     const isTranslateGemma = /translategemma/i.test(String(model || ''));
     const maxRetries = Math.min(Math.max(Math.trunc(Number(retryAttempts) || 0), 0), 2);
@@ -111,8 +115,11 @@ const UiLocaleService = {
         model,
         isRetry: attempt > 0
       });
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), Math.max(5000, Number(timeout) || 60000));
+      const scope = globalThis.LocalHttpUtils.createAbortScope({
+        timeout,
+        minTimeout: 5000,
+        signal: externalSignal
+      });
 
       try {
         const url = isLlama ? `${cleanEndpoint}/v1/chat/completions` : `${cleanEndpoint}/api/chat`;
@@ -120,6 +127,7 @@ const UiLocaleService = {
           ? {
             model,
             messages,
+            response_format: { type: 'json_object' },
             temperature: 0.1,
             top_p: 0.9,
             max_tokens: 2048,
@@ -140,10 +148,11 @@ const UiLocaleService = {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
-          signal: controller.signal
+          signal: scope.signal
         });
         if (!response.ok) {
-          throw new Error(`UI localization API error: ${response.status} ${response.statusText}`);
+          const detail = await this.readErrorDetail(response);
+          throw new Error(`UI localization API error: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ''}`);
         }
         const data = await response.json();
         const rawContent = isLlama
@@ -162,11 +171,11 @@ const UiLocaleService = {
         }
       } catch (error) {
         if (error.name === 'AbortError') {
-          throw new Error('UI localization request timed out.');
+          throw new Error(scope.isCancelled() ? 'UI localization cancelled.' : 'UI localization request timed out.');
         }
         throw error;
       } finally {
-        clearTimeout(timer);
+        scope.dispose();
       }
     }
   },
@@ -192,6 +201,7 @@ const UiLocaleService = {
     model = '',
     endpointType = 'ollama',
     forceRegenerate = false,
+    signal,
     onProgress
   } = {}) {
     const catalog = this.catalog();
@@ -233,10 +243,11 @@ const UiLocaleService = {
     let generatedCount = 0;
 
     for (let idx = 0; idx < batches.length; idx += 1) {
+      if (signal?.aborted) throw new Error('UI localization cancelled.');
       onProgress?.({ completedBatches: idx, totalBatches: batches.length, targetName: info.targetName, model });
       const batch = batches[idx];
       const translatedMap = await this.translateBatchWithRecovery(batch, {
-        targetLanguage: info.targetName, endpoint, model, endpointType
+        targetLanguage: info.targetName, endpoint, model, endpointType, signal
       });
       let batchAdded = 0;
       for (const key of batch) {

@@ -54,6 +54,7 @@ const OptionsElements = {
       uiLanguageCustom: document.getElementById('ui-language-custom'),
       applyUiLanguage: document.getElementById('apply-ui-language'),
       regenerateUiLanguage: document.getElementById('regenerate-ui-language'),
+      cancelUiLanguage: document.getElementById('cancel-ui-language'),
       uiLanguageStatus: document.getElementById('ui-language-status'),
       theme: document.getElementById('theme'),
       fontSize: document.getElementById('font-size'),

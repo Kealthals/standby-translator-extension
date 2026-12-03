@@ -31,7 +31,7 @@ const OptionsSettingsViewModel = {
     elements.requestTimeout.value = settings.requestTimeout ?? 60000;
     elements.maxOutputTokens.value = settings.maxOutputTokens ?? 2048;
     elements.retryAttempts.value = settings.retryAttempts ?? 1;
-    elements.temperature.value = settings.temperature ?? 1;
+    elements.temperature.value = settings.temperature ?? 0.2;
     elements.topP.value = settings.topP ?? 0.95;
     elements.topK.value = settings.topK ?? 64;
     return view;

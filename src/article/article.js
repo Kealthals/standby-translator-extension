@@ -1,6 +1,7 @@
 /** Article Translation page facade wiring DOM elements to ArticleRunController. */
 const elements = {
   app: document.getElementById('article-app'),
+  workspace: document.getElementById('article-workspace'),
   model: document.getElementById('model-select'),
   refreshModels: document.getElementById('refresh-models-button'),
   sourceLanguage: document.getElementById('source-language'),
@@ -15,6 +16,7 @@ const elements = {
   output: document.getElementById('translation-output'),
   renderedView: document.getElementById('rendered-view-button'),
   markdownView: document.getElementById('markdown-view-button'),
+  layoutToggle: document.getElementById('layout-toggle-button'),
   clear: document.getElementById('clear-button'),
   copy: document.getElementById('copy-button'),
   download: document.getElementById('download-button'),
@@ -37,6 +39,7 @@ const state = {
   controller: null,
   activeIndex: -1,
   viewMode: 'rendered',
+  layoutMode: 'split',
   sourceSnapshot: ''
 };
 
@@ -78,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
   elements.download.addEventListener('click', controller.downloadCompleted);
   elements.renderedView.addEventListener('click', () => controller.setViewMode('rendered'));
   elements.markdownView.addEventListener('click', () => controller.setViewMode('markdown'));
+  elements.layoutToggle?.addEventListener('click', controller.toggleLayoutMode);
   elements.refreshModels.addEventListener('click', () => controller.refreshModels());
   elements.swapLanguages.addEventListener('click', controller.swapLanguages);
   elements.sourceLanguage.addEventListener('change', controller.handleLanguageChange);

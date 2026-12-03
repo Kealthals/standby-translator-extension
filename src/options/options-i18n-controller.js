@@ -3,6 +3,7 @@ const OptionsI18nController = {
   createActions(elements, deps) {
     const { catalog, i18n, localeService, documentRef, getConnectionConfig, onAfterTranslate } = deps;
     let busy = false;
+    let activeAbortController = null;
 
     const setStatus = (message, type = '') => {
       if (!elements.uiLanguageStatus) return;
@@ -26,6 +27,10 @@ const OptionsI18nController = {
       if (elements.applyUiLanguage) elements.applyUiLanguage.disabled = busy;
       if (elements.regenerateUiLanguage) {
         elements.regenerateUiLanguage.disabled = busy || selection === 'en';
+      }
+      if (elements.cancelUiLanguage) {
+        elements.cancelUiLanguage.hidden = !busy;
+        elements.cancelUiLanguage.disabled = !busy;
       }
     };
 
@@ -80,6 +85,7 @@ const OptionsI18nController = {
       }
 
       const conn = getConnectionConfig();
+      activeAbortController = new AbortController();
       busy = true;
       syncControls();
       try {
@@ -91,6 +97,7 @@ const OptionsI18nController = {
           endpointType: conn.endpointType,
           noThinking: conn.noThinking,
           forceRegenerate,
+          signal: activeAbortController.signal,
           onProgress: ({ completedBatches, totalBatches, targetName, model }) => {
             setStatus(i18n.t('options.uiStatusGenerating', {
               language: targetName,
@@ -114,15 +121,21 @@ const OptionsI18nController = {
         setStatus(error?.message || String(error), 'error');
         return false;
       } finally {
+        activeAbortController = null;
         busy = false;
         syncControls();
       }
     };
 
+    const cancelGeneration = () => {
+      activeAbortController?.abort();
+    };
+
     return {
       load,
       syncControls,
-      applyLanguage
+      applyLanguage,
+      cancelGeneration
     };
   }
 };

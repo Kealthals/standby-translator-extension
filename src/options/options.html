@@ -162,6 +162,7 @@
           <select class="slds-select" id="ui-language-select" data-ignore-dirty="true"></select>
           <button id="apply-ui-language" class="secondary-btn slds-button slds-button_neutral" type="button" data-i18n="options.applyUiLanguage">Apply UI Language</button>
           <button id="regenerate-ui-language" class="icon-btn slds-button slds-button_neutral" type="button" data-i18n="options.regenerateUiLanguage">Regenerate Pack</button>
+          <button id="cancel-ui-language" class="icon-btn slds-button slds-button_neutral" type="button" data-i18n="options.cancelUiLanguage" hidden>Cancel</button>
         </div>
         <div id="ui-language-custom-group" style="margin-top: 8px;" hidden>
           <input class="slds-input" type="text" id="ui-language-custom" data-ignore-dirty="true" data-i18n-placeholder="options.uiLanguageCustomPlaceholder" placeholder="Enter target language (e.g. Tiếng Việt, Nederlands)…">
@@ -322,8 +323,8 @@
       <h2 data-i18n="options.section.advanced">Advanced Settings</h2>
       <div class="form-group">
         <label for="temperature" data-i18n="options.temperature">Temperature</label>
-        <input class="slds-input" type="number" id="temperature" min="0" max="2" step="0.01" placeholder="1.0">
-        <small data-i18n="options.hint.temperature">Controls randomness (0.0-2.0). Default: 1.0</small>
+        <input class="slds-input" type="number" id="temperature" min="0" max="2" step="0.01" placeholder="0.2">
+        <small data-i18n="options.hint.temperature">Controls randomness (0.0-2.0). Default: 0.2</small>
       </div>
       <div class="form-group">
         <label for="top-p" data-i18n="options.topP">Top P</label>
@@ -343,7 +344,7 @@
       <div class="form-group">
         <label for="max-output-tokens" data-i18n="options.maxOutputTokens">Sentence Max Output Tokens</label>
         <input class="slds-input" type="number" id="max-output-tokens" min="200" max="8192" step="1" placeholder="2048">
-        <small data-i18n="options.hint.maxOutputTokens">Maximum generated tokens for sentence and paragraph translations. Single-word lookups stay capped at 200.</small>
+        <small data-i18n="options.hint.maxOutputTokens">Maximum generated tokens for sentence and paragraph translations. Single-word lookups stay capped at 384.</small>
       </div>
       <div class="form-group">
         <label for="retry-attempts" data-i18n="options.retryAttempts">Retry Attempts</label>
@@ -369,7 +370,7 @@
         </div>
         <div class="help-usage-card">
           <strong data-i18n="options.help.card3Title">3. Article Translation</strong>
-          <small data-i18n="options.help.card3Body">Translate long Markdown and technical articles progressively with live streaming, table/code preservation, Stop/Resume, and .md download.</small>
+          <small data-i18n="options.help.card3Body">Translate long Markdown and technical articles progressively with live streaming, Full view / Split view, table/code preservation, Stop/Resume, and .md download.</small>
         </div>
         <div class="help-usage-card">
           <strong data-i18n="options.help.card4Title">4. Vocabulary Cards &amp; Export</strong>
@@ -411,7 +412,7 @@
         <span data-i18n="options.footerTip">Tip: Use the Local Server Setup &amp; Troubleshooter in Connection Settings above to verify server reachability, CORS, and models.</span><br>
         <span data-i18n="options.footerShortcut">Shortcut not working? Check Chrome shortcut assignment at</span> <code>chrome://extensions/shortcuts</code>.
       </p>
-      <p class="version">Standby Translator v1.1.0 · <a href="#help-about" id="footer-help-link" data-i18n="options.section.help">Help &amp; About</a> · <a href="mailto:brain_qiu@hotmail.com">brain_qiu@hotmail.com</a></p>
+      <p class="version">Standby Translator v1.1.1 · <a href="#help-about" id="footer-help-link" data-i18n="options.section.help">Help &amp; About</a> · <a href="mailto:brain_qiu@hotmail.com">brain_qiu@hotmail.com</a></p>
     </footer>
   </div>
 
@@ -422,6 +423,7 @@
   <script src="../services/storage.js"></script>
   <script src="../services/inference-response-utils.js"></script>
   <script src="../services/ui-locale-batch-utils.js"></script>
+  <script src="../services/local-http-utils.js"></script>
   <script src="../services/ui-locale-service.js"></script>
   <script src="../services/inference-service.js"></script>
   <script src="../services/word-cache-utils.js"></script>

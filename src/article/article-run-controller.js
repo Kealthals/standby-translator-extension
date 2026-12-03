@@ -256,6 +256,12 @@ const ArticleRunController = {
       state.translations.forEach((translation, index) => { if (translation) renderCompletedChunk(index); });
     };
 
+    const setLayoutMode = (mode) => {
+      state.layoutMode = mode === 'full' ? 'full' : 'split';
+      view.updateLayoutMode?.(elements.workspace, elements.layoutToggle, state.layoutMode);
+    };
+    const toggleLayoutMode = () => setLayoutMode(state.layoutMode === 'full' ? 'split' : 'full');
+
     const copyCompleted = async () => {
       const text = utils.completedText(state.translations, state.chunkMeta);
       if (!text) return;
@@ -276,10 +282,9 @@ const ArticleRunController = {
     const clearWorkspace = () => {
       state.runId += 1;
       Object.assign(state, { chunks: [], chunkMeta: [], translations: [], signature: null, hasCopied: false, sourceSnapshot: '' });
+      setLayoutMode('split');
       view.resetWorkspace(elements);
-      clearStatus();
-      handleSourceInput();
-      elements.source.focus();
+      clearStatus(); handleSourceInput(); elements.source.focus();
     };
 
     const handleSourceInput = () => {
@@ -292,28 +297,26 @@ const ArticleRunController = {
     const handleModelChange = async () => { await saveArticleModel(); updateStrategySummary(); markResultsStale(); };
 
     const swapLanguages = async () => {
-      const source = elements.sourceLanguage.value;
-      elements.sourceLanguage.value = elements.targetLanguage.value;
-      elements.targetLanguage.value = source;
+      [elements.sourceLanguage.value, elements.targetLanguage.value] = [elements.targetLanguage.value, elements.sourceLanguage.value];
       await saveArticleLanguages();
       markResultsStale();
     };
 
     const handleBeforeUnload = (event) => {
-      if (!runState.shouldWarnBeforeUnload(state)) return;
-      event.preventDefault();
-      event.returnValue = '';
+      if (runState.shouldWarnBeforeUnload(state)) { event.preventDefault(); event.returnValue = ''; }
     };
 
     const refreshUiLocale = () => {
       if (globalThis.UiI18n) globalThis.UiI18n.translateDocument(documentRef);
       if (state.settings) applySettings(state.settings);
+      view.updateLayoutMode?.(elements.workspace, elements.layoutToggle, state.layoutMode);
       updateSourceSummary();
       state.translations.forEach((translation, idx) => { if (translation) renderCompletedChunk(idx); });
     };
 
     const initialize = async () => {
       view.populateLanguages(elements.sourceLanguage, elements.targetLanguage, utils.LANGUAGES);
+      view.updateLayoutMode?.(elements.workspace, elements.layoutToggle, state.layoutMode);
       state.settings = await storageManager.getSettings();
       applySettings(state.settings, { applyLanguages: true });
       storageManager.onSettingsChanged(handleExternalSettingsChange);
@@ -325,7 +328,7 @@ const ArticleRunController = {
 
     return {
       initialize, refreshUiLocale, refreshModels, startTranslation, resumeTranslation, retranslateChunk, retryChunk,
-      stopTranslation, setViewMode, copyCompleted, downloadCompleted, clearWorkspace,
+      stopTranslation, setViewMode, setLayoutMode, toggleLayoutMode, copyCompleted, downloadCompleted, clearWorkspace,
       handleSourceInput, handleLanguageChange, handleModelChange, swapLanguages, handleBeforeUnload
     };
   }

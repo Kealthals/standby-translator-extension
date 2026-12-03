@@ -212,6 +212,17 @@ const ArticleResultView = {
     markdownButton.setAttribute('aria-pressed', String(!rendered));
   },
 
+  updateLayoutMode(workspace, toggleButton, layoutMode) {
+    const full = layoutMode === 'full';
+    workspace?.classList?.toggle('full-result-view', full);
+    if (!toggleButton) return;
+    toggleButton.classList.toggle('active', full);
+    toggleButton.setAttribute('aria-pressed', String(full));
+    toggleButton.textContent = full
+      ? this.tr('article.splitView', {}, 'Split view')
+      : this.tr('article.fullView', {}, 'Full view');
+  },
+
   applyControlsState(elements, actions, running, hasText) {
     elements.source.disabled = running;
     elements.model.disabled = running;

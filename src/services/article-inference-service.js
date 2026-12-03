@@ -1,7 +1,7 @@
 /** Streaming plain-Markdown article inference across Ollama (/api/chat) and llama.cpp (/v1/chat/completions). */
 class ArticleInferenceService {
   constructor(endpoint = 'http://localhost:11434', model = 'translategemma:latest', endpointType = 'ollama') {
-    this.endpoint = String(endpoint || '').replace(/\/+$/, '');
+    this.endpoint = globalThis.LocalHttpUtils.normalizeEndpoint(endpoint, '');
     this.model = model;
     this.endpointType = endpointType || 'ollama';
   }
@@ -65,15 +65,21 @@ class ArticleInferenceService {
     return Number.isFinite(parsed) ? Math.min(Math.max(Math.trunc(parsed), 1), 500) : 64;
   }
 
-  normalizeTranslation(rawContent = '', sourceText = '') {
-    const sourceTrimmed = String(sourceText || '').trimStart();
-    const sourceStartsWithFence = /^(`{3,}|~{3,})/.test(sourceTrimmed);
-    const preserveLeadingIndent = /^[ \t]{4,}/.test(String(sourceText || ''));
+  getSourceFlags(sourceText = '') {
+    const raw = String(sourceText || '');
+    return {
+      sourceStartsWithFence: /^(`{3,}|~{3,})/.test(raw.trimStart()),
+      preserveLeadingIndent: /^[ \t]{4,}/.test(raw)
+    };
+  }
+
+  normalizeTranslation(rawContent = '', sourceText = '', flags = null) {
+    const { sourceStartsWithFence, preserveLeadingIndent } = flags || this.getSourceFlags(sourceText);
     let cleaned = preserveLeadingIndent
       ? String(rawContent || '').replace(/^\r?\n+|\s+$/g, '')
       : String(rawContent || '').trim();
 
-    if (!sourceStartsWithFence) {
+    if (!sourceStartsWithFence && (cleaned[0] === '`' || cleaned[0] === '~')) {
       const wrapped = cleaned.match(/^(`{3,}|~{3,})(?:markdown|md)[ \t]*\r?\n([\s\S]*?)\r?\n\1$/i);
       if (wrapped) cleaned = wrapped[2].trim();
     }
@@ -123,21 +129,35 @@ class ArticleInferenceService {
     return { url: `${this.endpoint}/api/chat`, body };
   }
 
-  parseStreamLine(line) {
+  parseStreamEvent(line) {
     const trimmed = String(line || '').trim();
-    if (!trimmed || trimmed.startsWith(':')) return '';
+    if (!trimmed || trimmed.startsWith(':')) return { piece: '', truncated: false };
 
     if (this.endpointType === 'llamacpp') {
+      if (!trimmed.startsWith('data:') && !trimmed.startsWith('{')) {
+        return { piece: '', truncated: false };
+      }
       const payload = trimmed.startsWith('data:') ? trimmed.slice(5).trim() : trimmed;
-      if (!payload || payload === '[DONE]') return '';
+      if (!payload || payload === '[DONE]') return { piece: '', truncated: false };
       const data = JSON.parse(payload);
       if (data?.error) throw new Error(data.error.message || String(data.error));
-      return data?.choices?.[0]?.delta?.content ?? data?.choices?.[0]?.message?.content ?? '';
+      const choice = data?.choices?.[0];
+      return {
+        piece: choice?.delta?.content ?? choice?.message?.content ?? '',
+        truncated: choice?.finish_reason === 'length'
+      };
     }
 
     const data = JSON.parse(trimmed);
     if (data?.error) throw new Error(String(data.error));
-    return data?.message?.content ?? '';
+    return {
+      piece: data?.message?.content ?? '',
+      truncated: data?.done_reason === 'length'
+    };
+  }
+
+  parseStreamLine(line) {
+    return this.parseStreamEvent(line).piece;
   }
 
   readNextChunk(reader, signal) {
@@ -159,21 +179,32 @@ class ArticleInferenceService {
   async readResponseContent(response, sourceText, onProgress, resetIdleTimer, signal) {
     if (!response.body || typeof response.body.getReader !== 'function') {
       const data = await response.json();
-      return this.endpointType === 'llamacpp'
+      const rawContent = this.endpointType === 'llamacpp'
         ? (data?.choices?.[0]?.message?.content ?? '')
         : (data?.message?.content ?? '');
+      const truncated = this.endpointType === 'llamacpp'
+        ? data?.choices?.[0]?.finish_reason === 'length'
+        : data?.done_reason === 'length';
+      return { rawContent, truncated };
     }
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder('utf-8');
+    const sourceFlags = this.getSourceFlags(sourceText);
     let buffer = '';
     let rawContent = '';
-    const emitPiece = (piece) => {
+    let lastPreview = '';
+    let truncated = false;
+    const handleEvent = ({ piece, truncated: hitLimit }) => {
+      if (hitLimit) truncated = true;
       if (!piece) return;
       rawContent += piece;
       if (typeof onProgress === 'function') {
-        const preview = this.normalizeTranslation(rawContent, sourceText);
-        if (preview) onProgress(preview);
+        const preview = this.normalizeTranslation(rawContent, sourceText, sourceFlags);
+        if (preview && preview !== lastPreview) {
+          lastPreview = preview;
+          onProgress(preview);
+        }
       }
     };
 
@@ -185,35 +216,30 @@ class ArticleInferenceService {
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
-        for (const line of lines) emitPiece(this.parseStreamLine(line));
+        for (const line of lines) handleEvent(this.parseStreamEvent(line));
       }
       buffer += decoder.decode();
-      if (buffer.trim()) emitPiece(this.parseStreamLine(buffer));
-      return rawContent;
+      if (buffer.trim()) handleEvent(this.parseStreamEvent(buffer));
+      return { rawContent, truncated };
     } finally {
       reader.releaseLock?.();
     }
+  }
+
+  readErrorDetail(response) {
+    return globalThis.LocalHttpUtils.readErrorDetail(response);
   }
 
   async translate(text, options = {}) {
     const messages = this.buildMessages(text, options);
     const initialTimeout = Math.max(100, Number(options.timeout) || 120000);
     const idleTimeout = Math.min(initialTimeout, Math.max(50, Number(options.idleTimeout) || 45000));
-    const controller = new AbortController();
-    const externalSignal = options.signal;
-    let cancelled = Boolean(externalSignal?.aborted);
-    const cancel = () => {
-      cancelled = true;
-      controller.abort();
-    };
-    if (externalSignal) externalSignal.addEventListener('abort', cancel, { once: true });
-    if (cancelled) controller.abort();
-
-    let timeoutId = setTimeout(() => controller.abort(), initialTimeout);
-    const resetIdleTimer = () => {
-      clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => controller.abort(), idleTimeout);
-    };
+    const scope = globalThis.LocalHttpUtils.createAbortScope({
+      timeout: initialTimeout,
+      minTimeout: 50,
+      signal: options.signal
+    });
+    const resetIdleTimer = () => scope.resetTimeout(idleTimeout);
 
     try {
       const { url, body } = this.buildRequestPayload(messages, options);
@@ -221,28 +247,32 @@ class ArticleInferenceService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: controller.signal
+        signal: scope.signal
       });
 
       if (!response.ok) {
         const provider = this.endpointType === 'llamacpp' ? 'llama.cpp' : 'Ollama';
-        throw new Error(`${provider} article translation error: ${response.status} ${response.statusText}`);
+        const detail = await this.readErrorDetail(response);
+        throw new Error(`${provider} article translation error: ${response.status} ${response.statusText}${detail ? ` — ${detail}` : ''}`);
       }
       resetIdleTimer();
-      const rawContent = await this.readResponseContent(
-        response, text, options.onProgress, resetIdleTimer, controller.signal
+      const { rawContent, truncated } = await this.readResponseContent(
+        response, text, options.onProgress, resetIdleTimer, scope.signal
       );
+      if (truncated) {
+        const limit = this.resolveMaxTokens(options.maxOutputTokens);
+        throw new Error(`Article chunk translation was truncated at the ${limit}-token limit. Increase Max Output Tokens in Options and retry this chunk.`);
+      }
       const translation = this.normalizeTranslation(rawContent, text);
       if (!translation.trim()) throw new Error('Model returned an empty translation.');
       return translation;
     } catch (error) {
       if (error.name === 'AbortError') {
-        throw new Error(cancelled ? 'Article translation cancelled.' : 'Article translation request timed out.');
+        throw new Error(scope.isCancelled() ? 'Article translation cancelled.' : 'Article translation request timed out.');
       }
       throw error;
     } finally {
-      clearTimeout(timeoutId);
-      externalSignal?.removeEventListener('abort', cancel);
+      scope.dispose();
     }
   }
 }

@@ -581,9 +581,10 @@ body.article-page .field { color: var(--app-text); }
 body.article-page select { border-color: var(--app-border); border-radius: 4px; }
 body.article-page .panel-header { background: var(--app-surface-soft); border-color: var(--app-border); }
 body.article-page .panel-header h2 { color: var(--app-text); }
-body.article-page .view-toggle { border-color: var(--app-border); border-radius: 4px; }
-body.article-page .view-toggle-button { background: var(--app-surface); color: var(--app-muted); }
-body.article-page .view-toggle-button.active { background: var(--app-brand-soft); color: var(--app-brand); }
+body.article-page .view-toggle { height: 32px; border-color: var(--app-border); border-radius: 4px; }
+body.article-page .view-toggle-button { height: 30px; min-height: 30px; padding: 0 12px; background: var(--app-surface); color: var(--app-muted); font-size: 13px; font-weight: 600; line-height: 1.2; }
+body.article-page .view-toggle-button.active,
+body.article-page .layout-toggle-button.active { background: var(--app-brand-soft); border-color: var(--app-brand); color: var(--app-brand); }
 body.article-page .strategy-badge { background: var(--app-brand-soft); color: var(--app-brand); border-radius: 4px; }
 body.article-page .translation-chunk.active::before { background: #0176d3; }
 body.article-page .markdown-body a { color: var(--app-brand); }

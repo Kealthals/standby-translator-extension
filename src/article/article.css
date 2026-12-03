@@ -198,6 +198,18 @@ select {
   overflow-anchor: none;
 }
 
+.workspace.full-result-view {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.workspace.full-result-view .source-panel {
+  display: none;
+}
+
+.workspace.full-result-view .translation-output {
+  padding: 28px clamp(24px, 5vw, 72px);
+}
+
 .panel {
   min-height: 480px;
   display: flex;
@@ -251,6 +263,7 @@ select {
 
 .view-toggle-button + .view-toggle-button { border-left: 1px solid #d6dae4; }
 .view-toggle-button.active { background: #eef2ff; color: #4f46e5; }
+.layout-toggle-button.active { border-color: #aeb9f3; background: #eef2ff; color: #4f46e5; }
 
 #source-text {
   width: 100%;
@@ -465,7 +478,8 @@ select {
   :root:not([data-theme="light"]) .view-toggle-button { background: #2b303b; border-color: #454c5a; color: #e2e6ef; }
   :root:not([data-theme="light"]) .panel-header { border-color: #373d49; }
   :root:not([data-theme="light"]) .translation-chunk { color: #e2e6ef; border-color: #373d49; }
-  :root:not([data-theme="light"]) .view-toggle-button.active { background: #373f62; color: #c7d2fe; }
+  :root:not([data-theme="light"]) .view-toggle-button.active,
+  :root:not([data-theme="light"]) .layout-toggle-button.active { background: #373f62; border-color: #4f5b8a; color: #c7d2fe; }
   :root:not([data-theme="light"]) .markdown-body blockquote { color: #bdc4d0; }
   :root:not([data-theme="light"]) .markdown-body strong,
   :root:not([data-theme="light"]) .markdown-body b { color: #f7f8fb; }
@@ -490,7 +504,8 @@ select {
 :root[data-theme="dark"] .translation-chunk,
 :root[data-theme="dark"] .action-bar { border-color: #373d49; }
 :root[data-theme="dark"] .translation-chunk { color: #e2e6ef; }
-:root[data-theme="dark"] .view-toggle-button.active { background: #373f62; color: #c7d2fe; }
+:root[data-theme="dark"] .view-toggle-button.active,
+:root[data-theme="dark"] .layout-toggle-button.active { background: #373f62; border-color: #4f5b8a; color: #c7d2fe; }
 :root[data-theme="dark"] .markdown-body blockquote { color: #bdc4d0; }
 :root[data-theme="dark"] .markdown-body strong,
 :root[data-theme="dark"] .markdown-body b { color: #f7f8fb; }
